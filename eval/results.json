@@ -1,0 +1,108 @@
+{
+  "generated_at": "2026-12-03T17:08:19+0530",
+  "environment": "native processes on one macOS host: PostgreSQL 17 on 55454, API on 8230, two executors, one sweeper. Not Docker Compose.",
+  "declared_workload": {
+    "submit_then_poll": true,
+    "tasks": 30,
+    "steps_per_task": 2,
+    "step_ms": 50,
+    "executors": 2
+  },
+  "scenarios": [
+    {
+      "name": "happy-path",
+      "passed": true,
+      "expected": {
+        "status": "succeeded",
+        "attempt": 1,
+        "steps_done": 3
+      },
+      "observed": {
+        "status": "succeeded",
+        "attempt": 1,
+        "steps_done": 3
+      }
+    },
+    {
+      "name": "transient-retry",
+      "passed": true,
+      "expected": {
+        "status": "succeeded",
+        "attempt": 2,
+        "steps_done": 2
+      },
+      "observed": {
+        "status": "succeeded",
+        "attempt": 2,
+        "steps_done": 2
+      }
+    },
+    {
+      "name": "retries-exhausted",
+      "passed": true,
+      "expected": {
+        "status": "failed",
+        "attempt": 2,
+        "error_code": "RETRIES_EXHAUSTED"
+      },
+      "observed": {
+        "status": "failed",
+        "attempt": 2,
+        "error_code": "RETRIES_EXHAUSTED"
+      }
+    },
+    {
+      "name": "notify-ok",
+      "passed": true,
+      "expected": {
+        "status": "succeeded",
+        "attempt": 1,
+        "steps_done": 2
+      },
+      "observed": {
+        "status": "succeeded",
+        "attempt": 1,
+        "steps_done": 2
+      }
+    },
+    {
+      "name": "dropped-ack-unknown-outcome",
+      "passed": true,
+      "expected": {
+        "status": "unknown_outcome",
+        "attempt": 1
+      },
+      "observed": {
+        "status": "unknown_outcome",
+        "attempt": 1
+      }
+    },
+    {
+      "name": "budget-refused",
+      "passed": true,
+      "expected": {
+        "http_status": 422,
+        "error_code": "BUDGET_INSUFFICIENT"
+      },
+      "observed": {
+        "http_status": 422,
+        "error_code": "BUDGET_INSUFFICIENT"
+      }
+    }
+  ],
+  "scenarios_passed": 6,
+  "load": {
+    "tasks": 30,
+    "accepted": 30,
+    "rejected_at_submit": 0,
+    "succeeded": 30,
+    "latency_ms": {
+      "p50": 1041.6,
+      "p95": 1749.5,
+      "p99": 1757.2,
+      "mean": 1007.9
+    },
+    "wall_clock_seconds": 1.91,
+    "throughput_tasks_per_second": 15.72
+  }
+}

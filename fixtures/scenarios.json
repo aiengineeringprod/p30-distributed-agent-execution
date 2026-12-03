@@ -1,0 +1,36 @@
+{
+  "contract": "p30.v1",
+  "description": "Replayable scenarios. Each body is a valid POST /api/v1/tasks request. Expected values are checked by eval/bench.py.",
+  "scenarios": [
+    {
+      "name": "happy-path",
+      "body": {"job_type": "pipeline", "purpose": "Happy path, three compute steps", "steps": 3, "step_ms": 100, "budget_units": 5, "max_attempts": 3},
+      "expect": {"status": "succeeded", "attempt": 1, "steps_done": 3}
+    },
+    {
+      "name": "transient-retry",
+      "body": {"job_type": "pipeline", "purpose": "First attempt fails, retry resumes", "steps": 2, "step_ms": 100, "transient_failures": 1, "budget_units": 4, "max_attempts": 3},
+      "expect": {"status": "succeeded", "attempt": 2, "steps_done": 2}
+    },
+    {
+      "name": "retries-exhausted",
+      "body": {"job_type": "pipeline", "purpose": "Every allowed attempt fails", "steps": 2, "step_ms": 100, "transient_failures": 2, "budget_units": 4, "max_attempts": 2},
+      "expect": {"status": "failed", "attempt": 2, "error_code": "RETRIES_EXHAUSTED"}
+    },
+    {
+      "name": "notify-ok",
+      "body": {"job_type": "pipeline", "purpose": "Notify step acknowledged", "steps": 1, "step_ms": 100, "notify": true, "budget_units": 3, "max_attempts": 3},
+      "expect": {"status": "succeeded", "attempt": 1, "steps_done": 2}
+    },
+    {
+      "name": "dropped-ack-unknown-outcome",
+      "body": {"job_type": "pipeline", "purpose": "Remote acted, acknowledgement lost", "steps": 1, "step_ms": 100, "notify": true, "drop_ack": true, "budget_units": 3, "max_attempts": 3},
+      "expect": {"status": "unknown_outcome", "attempt": 1}
+    },
+    {
+      "name": "budget-refused",
+      "body": {"job_type": "pipeline", "purpose": "Plan costs more than its budget", "steps": 4, "budget_units": 2},
+      "expect": {"http_status": 422, "error_code": "BUDGET_INSUFFICIENT"}
+    }
+  ]
+}
