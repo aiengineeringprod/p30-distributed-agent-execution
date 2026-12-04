@@ -8,12 +8,13 @@ import ApiExplorer from "./ApiExplorer";
 import { callApi, ApiError } from "./api";
 import Knowledge, { sourceModules } from "./Knowledge";
 import Quiz from "./Quiz";
+import BookLink from "./BookLink";
 import RecoveryLog from "./RecoveryLog";
 import RuntimeMap from "./RuntimeMap";
 import TaskConsole from "./TaskConsole";
 import type { Session, SourceView } from "./types";
 
-export const knowledgePages = ["About this Project", "Code Explained", "Tools & Frameworks", "Term Glossary", "API Explorer"];
+export const knowledgePages = ["About this Project", "From the Book", "Code Explained", "Tools & Frameworks", "Term Glossary", "API Explorer"];
 export const workspacePages = ["Runtime Map", "Task Console", "Recovery Log"];
 const icons: Record<string, LucideIcon> = {
   "About this Project": BookOpen, "Code Explained": Code2, "Tools & Frameworks": Layers,
@@ -117,6 +118,7 @@ export default function App() {
         {page === "Runtime Map" && <RuntimeMap apiKey={apiKey} />}
         {page === "Task Console" && <TaskConsole apiKey={apiKey} canWrite={session.role === "operator"} />}
         {page === "Recovery Log" && <RecoveryLog apiKey={apiKey} />}
+        {page === "From the Book" && <BookLink />}
         {page === "Check My Understanding" && <Quiz />}
       </main>
     </div>
