@@ -238,7 +238,7 @@ def verify(
                 return report
             run("backend_tests", [*compose, "run", "--rm", backend], 600)
             run("frontend_tests", [*compose, "run", "--rm", frontend], 600)
-            services = [name for name in ("db", "api", "ui", "tracing") if name in config["services"]]
+            services = [name for name in ("db", "api", "ui", "tracing", "worker-a", "worker-b", "sweeper") if name in config["services"]]
             if not run(
                 "service_readiness",
                 [*compose, "up", "--detach", "--wait", "--wait-timeout", "180", *services], 240,

@@ -1,5 +1,32 @@
 # Verification
 
+## Current fixture container release (2026-12-06)
+
+The isolated Compose runner passed configuration, image builds, service readiness,
+HTTP/OpenAPI/Swagger smoke checks, **92 backend, 26 frontend and 6 browser tests**,
+with no skipped tests and successful owned-stack cleanup. The standalone runner
+explicitly starts both executors and the sweeper. A browser test submits its own
+two-step task with one transient failure, requires the actual task to reach
+`succeeded`, checks progress 2/2, exactly two committed steps, and attempt-two trace
+evidence. Ten working captures are refreshed in `docs/screenshots/` and linked
+from the README; knowledge/API pages, seven-question grading and mobile layout
+are checked.
+
+Evidence: [`results.json`](../../../quality/ci-checks/p30-browser-release/results.json).
+The initial failed browser assertion and redacted logs are retained; the published
+task lifecycle uses `succeeded`, not `completed`. Repeat from the project root:
+
+```bash
+python3 .github/scripts/compose_ci.py --project-id p30 --browser
+```
+
+This is source-fingerprinted, fixture-only worktree evidence using temporary
+credentials and databases. It is not clean-checkout reproduction, hosted Actions,
+live Azure deployment, multi-host capacity, collector delivery or independent
+acceptance. Existing databases were preserved.
+
+## Historical native verification
+
 Status date: 2026-12-03. Read this with the "Not verified" list at the end.
 
 ## Commands and results

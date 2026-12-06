@@ -10,7 +10,8 @@ open http://127.0.0.1:5230      # sign in with the P30_OPERATOR_KEY value from .
 
 Compose starts PostgreSQL 16, the API (internal), two executor workers, one sweeper and the UI on `127.0.0.1:5230`. Check readiness with `docker compose exec api python -c "import urllib.request; print(urllib.request.urlopen('http://localhost:8000/health/ready').read())"`.
 
-> **Status:** the Compose path is written but was **not run** in this environment because the Docker engine did not respond (`docker info` exit 1). The same services were run natively, as described in "Local run without Docker". See docs/verification.md.
+> The original build ran natively while Docker was unavailable. Current fixture Compose/browser
+> evidence is recorded in [verification](docs/verification.md).
 
 ## What it shows
 A PostgreSQL-backed queue shared by several worker processes. Tasks are claimed with `FOR UPDATE SKIP LOCKED`, held under leases, renewed by heartbeats, and committed one step at a time in fenced transactions. A sweeper recovers work from dead workers, retries transient failures, and records an `unknown_outcome` when a remote side effect may have happened, instead of guessing. The UI animates the worker ring, queue depth, in-flight tasks and recovery events.
@@ -71,7 +72,7 @@ P30_OPERATOR_KEY=... python eval/bench.py --tasks 30
 ```
 The worker-kill test (`backend/tests/integration/test_worker_kill.py`) starts real worker processes, sends SIGKILL to the one holding a task mid-way, and checks the task completes once. Its steps are committed exactly once. Without `TEST_DATABASE_URL`, database and kill tests are skipped.
 
-Compose test profile: `docker compose --profile test run --rm tests` runs the backend suite against a tmpfs PostgreSQL. This was not run here.
+Compose test profile: `docker compose --profile test run --rm tests` runs the backend suite against a tmpfs PostgreSQL.
 
 ## Security
 - Least privilege: deny by default. Roles are checked at the final enforcement point (`app/policy.py`). Unknown roles and job types are refused.
@@ -91,7 +92,7 @@ Compose test profile: `docker compose --profile test run --rm tests` runs the ba
 - **UI shows no data**: check that the API answers `/health/ready` and that `P30_API_URL` points at it.
 
 ## Limitations and deferred production controls
-- Compose was not run here. Azure was not reached, and the Bicep template is not deployed or validated (deploy/azure/README.md).
+- Current fixture container evidence is recorded separately. Azure and the Bicep template remain unverified (deploy/azure/README.md).
 - Scheduling is priority then age. Tenant fairness is not implemented.
 - Steps are deterministic simulated work. No model is called and no real external system is contacted.
 - Unknown outcomes are not reconciled automatically. An operator must act on them.
@@ -109,12 +110,12 @@ The [Compose CI workflow](.github/workflows/compose-ci.yml) runs on pull request
 pushes to `main`/`master`, and manual dispatch. It builds images, executes backend
 and frontend tests, starts a fresh fixture stack, and checks readiness, OpenAPI
 and Swagger through the UI proxy.
-Browser scenarios are not part of this project's baseline CI gate.
+This project also runs Playwright scenarios; install frontend dependencies and Chromium before running locally.
 
 Run the same checks from this project directory:
 
 ```bash
-python3 .github/scripts/compose_ci.py --project-id p30
+python3 .github/scripts/compose_ci.py --project-id p30 --browser
 ```
 
 CI generates temporary credentials from `.env.example`; it does not read or
